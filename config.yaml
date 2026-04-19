@@ -1,0 +1,53 @@
+# ASR Model Configuration (FAST DEV MODE)
+
+model:
+  backbone: "wav2vec2-base"
+  pretrained_model: "facebook/wav2vec2-base"
+  freeze_backbone: false
+  lora_rank: 8
+  lora_alpha: 16
+
+training:
+  batch_size: 4                  # ↓ from 16 (avoid GPU contention)
+  num_epochs: 3                 # ↓ from 10 (quick runs)
+  learning_rate: 3e-5
+  warmup_steps: 200             # ↓ from 500
+  gradient_accumulation_steps: 1  # ↓ from 2 (simpler + faster)
+  max_duration: 15               # 🔥 HUGE speedup (20 → 5 sec)
+
+  # Logging / saving (less frequent)
+  evaluation_strategy: "steps"
+  save_strategy: "steps"
+  eval_steps: 300               # ↓ from 500
+  save_steps: 300               # ↓ from 500
+  load_best_model_at_end: false # ↓ avoid overhead
+
+  # 🔥 IMPORTANT (add this in TrainingArguments too)
+  fp16: true
+
+audio:
+  sample_rate: 16000
+  n_mfcc: 40
+  n_mels: 80
+  n_fft: 400
+  hop_length: 160
+
+data:
+  indic_asr_path: "data/INDIC-ASR"
+  librispeech_path: "data/LibriSpeech"
+  voxceleb2_path: "data/VoxCeleb2"
+
+  # 🔥 ADD THIS (you must handle in code)
+  max_samples: 1000   # use only 1000 samples for fast testing
+
+accents:
+  - "telugu_english"
+  - "tamil_english"
+  - "hindi_english"
+  - "bengali_english"
+  - "neutral_english"
+
+evaluation:
+  compute_wer: true
+  compute_fairness_metrics: false   # ↓ disable heavy metrics
+  per_accent_evaluation: false      # ↓ disable per-accent eval
